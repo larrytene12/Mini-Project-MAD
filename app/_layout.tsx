@@ -1,57 +1,36 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+import { ConvexProvider, ConvexReactClient } from "convex/react";
+import { Stack } from "expo-router";
+import { ThemeProvider } from "../hooks/useTheme";
 
-import { useColorScheme } from '@/components/useColorScheme';
-
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
+// Link asli milikmu
+const convex = new ConvexReactClient("https://rosy-magpie-77.convex.cloud");
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
+  initialRouteName: "index",
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
-
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
-
-  return <RootLayoutNav />;
-}
-
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
+    <ThemeProvider>
+      <ConvexProvider client={convex}>
+        <Stack
+          // Memaksa Expo Router untuk selalu menganggap 'index' sebagai titik awal
+          initialRouteName="index"
+          screenOptions={{
+            headerShown: false,
+            animation: 'fade' // Animasi perpindahan halus
+          }}
+        >
+          {/* Halaman Welcome */}
+          <Stack.Screen name="index" />
+
+          {/* Grup Navigasi (karena memiliki _layout.tsx sendiri) */}
+          <Stack.Screen name="(student)" />
+
+          {/* Jalur Khusus (Karena _layout.tsx di dalamnya belum ada, kita panggil persis file-nya) */}
+          <Stack.Screen name="(auth)/login" />
+        </Stack>
+      </ConvexProvider>
     </ThemeProvider>
   );
 }

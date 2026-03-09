@@ -1,0 +1,10 @@
+﻿components/ExternalLink.tsx(13,7): error TS2322: Type 'string' is not assignable to type '"/" | RelativePathString | ExternalPathString | `/?${string}` | `/#${string}` | "/login" | `/login?${string}` | `/login#${string}` | "/modal" | `/modal?${string}` | `/modal#${string}` | ... 60 more ... | { ...; }'.
+components/Themed.tsx(24,32): error TS2538: Type 'null' cannot be used as an index type.
+components/Themed.tsx(24,32): error TS2538: Type 'undefined' cannot be used as an index type.
+components/Themed.tsx(29,19): error TS2538: Type 'null' cannot be used as an index type.
+components/Themed.tsx(29,19): error TS2538: Type 'undefined' cannot be used as an index type.
+components/useColorScheme.ts(5,10): error TS2367: This comparison appears to be unintentional because the types 'ColorSchemeName' and '"unspecified"' have no overlap.
+convex/_generated/auth.ts(1,33): error TS2307: Cannot find module './_generated/server' or its corresponding type declarations.
+convex/_generated/auth.ts(6,19): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+convex/_generated/auth.ts(6,24): error TS7006: Parameter 'args' implicitly has an 'any' type.
+convex/_generated/auth.ts(10,29): error TS7006: Parameter 'q' implicitly has an 'any' type.
