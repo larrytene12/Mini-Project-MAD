@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery, useMutation } from 'convex/react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useGlobalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { 
   View, Text, StyleSheet, FlatList, TouchableOpacity, 
@@ -12,7 +12,7 @@ import { Id } from '../../convex/_generated/dataModel';
 import { useTheme } from '../../hooks/useTheme';
 
 export default function StudentConsultationScreen() {
-  const { userNim } = useLocalSearchParams();
+  const { userNim } = useGlobalSearchParams();
   const router = useRouter();
   const { colors, isDark } = useTheme();
   

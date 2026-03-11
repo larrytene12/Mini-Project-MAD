@@ -14,6 +14,8 @@ export default defineSchema({
         faculty: v.optional(v.string()),
         studyProgram: v.optional(v.string()),
         academicStatus: v.optional(v.string()),
+        gpa: v.optional(v.number()), // IPK Mahasiswa
+        semester: v.optional(v.number()), // Semester Mahasiswa
     })
         .index("by_nim", ["nim"])
         .index("by_clerkId", ["clerkId"]),
@@ -35,16 +37,7 @@ export default defineSchema({
         point: v.number(),      // 4.0, 3.0, dll
     }).index("by_userId", ["userId"]),
 
-    // TABEL STATISTIK MAHASISWA
-    students: defineTable({
-        userId: v.id("users"),
-        nim: v.string(),
-        gpa: v.number(),
-        semester: v.number(),
-    })
-        .index("by_nim", ["nim"])
-        .index("by_userId", ["userId"]),
-        
+
     // TABEL BERITA (NEWS)
     news: defineTable({
         title: v.string(),
@@ -113,4 +106,31 @@ export default defineSchema({
         time: v.string(),
         room: v.string(),
     }).index("by_nim", ["nim"]),
+
+    // TABEL ABSENSI TUNGGAL PER MAHASISWA (REKAP JUMLAH)
+    attendance: defineTable({
+        userId: v.id("users"),
+        courseCode: v.string(),
+        courseName: v.string(),
+        presentCount: v.number(),
+        absentCount: v.number(),
+        permitCount: v.number(),
+        sickCount: v.number(),
+        totalMeetings: v.number(),
+    }).index("by_userId", ["userId"]),
+
+    // TABEL TAGIHAN / FINANSIAL MAHASISWA (Riwayat Transaksi Debit/Kredit)
+    invoices: defineTable({
+        userId: v.id("users"),
+        date: v.optional(v.string()),
+        description: v.optional(v.string()),
+        debit: v.optional(v.number()),
+        credit: v.optional(v.number()),
+        // Field lama (sementara optional agar data lama bisa tervalidasi selama migrasi)
+        invoiceNumber: v.optional(v.string()),
+        title: v.optional(v.string()),
+        amount: v.optional(v.number()),
+        dueDate: v.optional(v.string()),
+        status: v.optional(v.string()),
+    }).index("by_userId", ["userId"]),
 });

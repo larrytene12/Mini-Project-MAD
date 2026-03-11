@@ -70,21 +70,7 @@ export const getLecturerByEmail = query({
     }
 });
 
-export const getLecturerClasses = query({
-    args: { lecturerId: v.id("lecturers") },
-    handler: async (ctx, args) => {
-        const classes = await ctx.db.query("classes").withIndex("by_lecturerId", q => q.eq("lecturerId", args.lecturerId)).collect();
-        return Promise.all(classes.map(async (cls) => {
-            const course = await ctx.db.get(cls.courseId);
-            return {
-                ...cls,
-                courseCode: course?.code,
-                courseName: course?.name,
-                courseCredits: course?.credits
-            };
-        }));
-    }
-});
+
 
 export const getLecturerStudents = query({
     args: {},

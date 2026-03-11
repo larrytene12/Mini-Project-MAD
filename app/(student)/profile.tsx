@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useGlobalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import {
     ActivityIndicator,
@@ -16,8 +16,21 @@ import {
 import { api } from '../../convex/_generated/api';
 import { useTheme } from '../../hooks/useTheme';
 
+// Helper: Inisial nama
+const getInitials = (name: string) => {
+  const parts = name.trim().split(' ');
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+};
+
+const AVATAR_COLORS = ['#6B4EFF', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#E67E22', '#8E44AD'];
+const getAvatarColor = (name: string) => {
+  const idx = name.charCodeAt(0) % AVATAR_COLORS.length;
+  return AVATAR_COLORS[idx];
+};
+
 export default function ProfileScreen() {
-    const params = useLocalSearchParams();
+    const params = useGlobalSearchParams();
     const router = useRouter();
     const { theme, toggleTheme, colors, isDark } = useTheme();
     
@@ -62,13 +75,10 @@ export default function ProfileScreen() {
 
             <View style={styles.header}>
                 <View style={styles.avatarWrapper}>
-                    <View style={[styles.avatar, { backgroundColor: colors.card, borderColor: colors.card }]}>
-                        <Ionicons name="person" size={60} color="#6B4EFF" />
-                    </View>
-                    <TouchableOpacity style={[styles.editBadge, { borderColor: colors.background }]} onPress={() => Alert.alert("Fitur", "Fitur upload foto segera hadir!")}>
-                        <Ionicons name="camera" size={16} color="#fff" />
-                    </TouchableOpacity>
+                <View style={[styles.avatar, { backgroundColor: getAvatarColor(user?.name || 'U') }]}>
+                    <Text style={styles.avatarInitial}>{getInitials(user?.name || NIM_AKTIF)}</Text>
                 </View>
+            </View>
                 
                 <Text style={[styles.userName, { color: colors.text }]}>{user?.name || "Larry Mahasiswa"}</Text>
                 <View style={[styles.nimBadge, { backgroundColor: colors.cardSecondary }]}>
@@ -180,25 +190,17 @@ const styles = StyleSheet.create({
         borderRadius: 40,
         justifyContent: 'center',
         alignItems: 'center',
-        borderWidth: 4,
-        // Shadow
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.15,
         shadowRadius: 15,
         elevation: 10,
     },
-    editBadge: {
-        position: 'absolute',
-        bottom: 0,
-        right: 0,
-        backgroundColor: '#6B4EFF',
-        width: 32,
-        height: 32,
-        borderRadius: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 3,
+    avatarInitial: {
+        fontSize: 42,
+        fontWeight: '900',
+        color: '#FFF',
+        letterSpacing: 2,
     },
     userName: { fontSize: 24, fontWeight: '800' },
     nimBadge: {

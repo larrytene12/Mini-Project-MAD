@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useGlobalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, Dimensions, Image, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { NewsImages } from '../../constants/NewsImages';
@@ -9,17 +9,26 @@ import { useTheme } from '../../hooks/useTheme';
 
 const { width } = Dimensions.get('window');
 
+// Helper avatar inisial
+const getInitials = (name: string) => {
+  const parts = name.trim().split(' ');
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+};
+const AVATAR_COLORS = ['#FFFFFF33', '#FFFFFF44', '#FFFFFF55'];
+const getAvatarBg = (name: string) => AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
+
 const MENU_ITEMS = [
   { id: 1, title: 'Jadwal', icon: 'calendar', path: '/(student)/schedule' },
-  { id: 2, title: 'Absensi', icon: 'checkmark-circle', path: '' },
+  { id: 2, title: 'Absensi', icon: 'checkmark-circle', path: '/(student)/attendance' },
   { id: 3, title: 'Nilai', icon: 'stats-chart', path: '/(student)/grades' },
   { id: 4, title: 'Konsultasi', icon: 'chatbubbles', path: '/(student)/consultation' },
-  { id: 5, title: 'KRS', icon: 'list', path: '' },
+  { id: 5, title: 'Tagihan', icon: 'wallet', path: '/(student)/financial' },
   { id: 6, title: 'DOSEN', icon: 'people', path: '/(student)/lecturers' },
 ];
 
 export default function DashboardScreen() {
-  const params = useLocalSearchParams();
+  const params = useGlobalSearchParams();
   const router = useRouter();
   const { colors, isDark } = useTheme();
 
@@ -70,8 +79,8 @@ export default function DashboardScreen() {
 
           <View style={styles.headerTop}>
             <View style={styles.headerProfileRow}>
-              <View style={[styles.avatarContainer, { backgroundColor: colors.card }]}>
-                <Image source={{ uri: "https://xsgames.co/randomusers/avatar.php?g=male" }} style={styles.avatar} />
+              <View style={[styles.avatarContainer, { backgroundColor: 'rgba(255,255,255,0.2)' }]}>
+                <Text style={styles.avatarInitial}>{getInitials(userData?.user?.name || NIM_AKTIF)}</Text>
               </View>
               <View>
                 <Text style={styles.greetingText}>Hi, {getFirstName(userData?.user?.name)} 👋</Text>
@@ -123,9 +132,21 @@ export default function DashboardScreen() {
           )}
         </View>
 
-        {/* SKS SECTION */}
+        {/* AKADEMIK SECTION */}
         <View style={styles.sectionContainer}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Satuan Kredit Semester (SKS)</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
+            <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 0 }]}>Ringkasan Akademik</Text>
+          </View>
+
+          {/* KARTU IPK */}
+          <View style={[styles.ipkCard, { backgroundColor: colors.primary }]}>
+            <View>
+              <Text style={styles.ipkLabel}>Indeks Prestasi Kumulatif (IPK)</Text>
+              <Text style={styles.ipkValue}>{academicStats?.gpa || "0.00"}</Text>
+            </View>
+            <Ionicons name="school" size={70} color="rgba(255,255,255,0.15)" style={{ position: 'absolute', right: 10, bottom: -10 }} />
+          </View>
+
           <View style={styles.sksGrid}>
 
             <View style={[styles.sksCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -133,7 +154,7 @@ export default function DashboardScreen() {
                 <Ionicons name="checkmark-done" size={24} color="#007AFF" />
               </View>
               <View>
-                <Text style={[styles.sksLabel, { color: colors.textLight }]}>Terpenuhi</Text>
+                <Text style={[styles.sksLabel, { color: colors.textLight }]}>SKS Terpenuhi</Text>
                 <Text style={[styles.sksValue, { color: colors.text }]}>{academicStats?.totalSks || 0} SKS</Text>
               </View>
             </View>
@@ -143,7 +164,7 @@ export default function DashboardScreen() {
                 <Ionicons name="hourglass-outline" size={24} color="#9C27B0" />
               </View>
               <View>
-                <Text style={[styles.sksLabel, { color: colors.textLight }]}>Kurang</Text>
+                <Text style={[styles.sksLabel, { color: colors.textLight }]}>Sisa SKS</Text>
                 <Text style={[styles.sksValue, { color: colors.text }]}>{144 - (academicStats?.totalSks || 0)} SKS</Text>
               </View>
             </View>
@@ -190,7 +211,8 @@ const styles = StyleSheet.create({
   headerBackground: { paddingHorizontal: 25, paddingTop: 60, paddingBottom: 55, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
   headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   headerProfileRow: { flexDirection: 'row', alignItems: 'center' },
-  avatarContainer: { width: 48, height: 48, borderRadius: 24, padding: 2, marginRight: 12 },
+  avatarContainer: { width: 48, height: 48, borderRadius: 24, marginRight: 12, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.4)' },
+  avatarInitial: { fontSize: 18, fontWeight: '900', color: '#FFF' },
   avatar: { width: '100%', height: '100%', borderRadius: 24 },
   greetingText: { fontSize: 18, fontWeight: 'bold', color: '#FFF' },
   subGreetingText: { fontSize: 13, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
@@ -211,7 +233,10 @@ const styles = StyleSheet.create({
   sectionContainer: { paddingHorizontal: 25, marginTop: 25 },
   sectionTitle: { fontSize: 15, fontWeight: 'bold', marginBottom: 15 },
 
-  // SKS
+  // AKADEMIK & SKS
+  ipkCard: { flexDirection: 'row', alignItems: 'center', padding: 25, borderRadius: 20, marginBottom: 15, elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, overflow: 'hidden' },
+  ipkLabel: { fontSize: 14, color: 'rgba(255,255,255,0.9)', fontWeight: '600', marginBottom: 5 },
+  ipkValue: { fontSize: 36, color: '#FFF', fontWeight: '900' },
   sksGrid: { flexDirection: 'row', justifyContent: 'space-between' },
   sksCard: { width: '48%', borderRadius: 16, padding: 15, flexDirection: 'row', alignItems: 'center', borderWidth: 1, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 5 },
   sksIconBox: { width: 40, height: 40, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginRight: 10 },

@@ -25,15 +25,7 @@ export default function LecturerTabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="classes"
-        options={{
-          title: 'Jadwal',
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? "calendar" : "calendar-outline"} size={24} color={color} />
-          ),
-        }}
-      />
+
       <Tabs.Screen
         name="students"
         options={{

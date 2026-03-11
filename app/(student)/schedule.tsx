@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useGlobalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,7 +14,7 @@ import {
 import { api } from '../../convex/_generated/api';
 
 export default function ScheduleScreen() {
-  const params = useLocalSearchParams();
+  const params = useGlobalSearchParams();
   const router = useRouter();
   const NIM_AKTIF = (params.userNim as string) || "S221011";
 
